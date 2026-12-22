@@ -61,12 +61,24 @@ export const OPERATING_LOCATIONS: readonly OperatingLocation[] = [
   },
 ] as const;
 
+function resolveSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (raw) {
+    try {
+      return new URL(raw).toString().replace(/\/$/, "");
+    } catch {
+      // Fallback when placeholder URL (e.g., brackets) is present
+    }
+  }
+  return "https://lindenmarkgroup.com";
+}
+
 export const BRAND_CONFIG = {
   name: "Lindenmark Advisory Group",
   shortName: "Lindenmark",
   tagline: "Financial Rigor. Operational Turnaround. Sustainable Capital.",
   domain: "lindenmarkgroup.com",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://lindenmarkgroup.com",
+  siteUrl: resolveSiteUrl(),
   referencePrefix: "LMG",
   operatingLocations: OPERATING_LOCATIONS,
   founder: {

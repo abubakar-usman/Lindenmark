@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -22,31 +23,31 @@ model PracticeArea {
   slug             String   @unique
   title            String
   shortTitle       String
-  subtitle         String
+  subtitle         String   @db.Text
   credentialAnchor String
-  summary          String
+  summary          String   @db.Text
   heroImage        String
-  deliverablesJson String   // JSON array of deliverable strings
-  outcomesJson     String   // JSON array of outcome/engagement framework strings
-  faqsJson         String   // JSON array of { q, a }
+  deliverablesJson String   @db.Text // JSON array of deliverable strings
+  outcomesJson     String   @db.Text // JSON array of outcome/engagement framework strings
+  faqsJson         String   @db.Text // JSON array of { q, a }
   orderIndex       Int      @default(0)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
 
 model Industry {
-  id               String   @id @default(cuid())
-  slug             String   @unique
-  title            String
-  shortTitle       String
-  summary          String
-  heroImage        String
-  challengesJson   String   // JSON array of strings
-  solutionsJson    String   // JSON array of strings
-  practiceSlugsJson String  // JSON array of practice slugs
-  orderIndex       Int      @default(0)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  title             String
+  shortTitle        String
+  summary           String   @db.Text
+  heroImage         String
+  challengesJson    String   @db.Text // JSON array of strings
+  solutionsJson     String   @db.Text // JSON array of strings
+  practiceSlugsJson String   @db.Text // JSON array of practice slugs
+  orderIndex        Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
 
 model LeadershipMember {
@@ -54,37 +55,37 @@ model LeadershipMember {
   slug               String   @unique
   name               String
   roleTitle          String
-  headline           String
-  executiveSummary   String
+  headline           String   @db.Text
+  executiveSummary   String   @db.Text
   baseLocation       String
   email              String
   phone              String
   linkedinUrl        String
   portraitPath       String?
-  certificationsJson String   // JSON array of { title, issuer, note }
-  rolesJson          String   // Exact 6 verified roles JSON
-  educationJson      String   // Exact 15 verified education programs JSON
-  skillsJson         String   // Exact 20 verified skills & EY counts JSON
+  certificationsJson String   @db.Text // JSON array of { title, issuer, note }
+  rolesJson          String   @db.Text // Exact 6 verified roles JSON
+  educationJson      String   @db.Text // Exact 15 verified education programs JSON
+  skillsJson         String   @db.Text // Exact 20 verified skills & EY counts JSON
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }
 
 model InsightPost {
-  id           String   @id @default(cuid())
-  slug         String   @unique
+  id           String    @id @default(cuid())
+  slug         String    @unique
   title        String
-  excerpt      String
-  contentMd    String
+  excerpt      String    @db.Text
+  contentMd    String    @db.Text
   category     String
   practiceSlug String?
   coverImage   String
-  readTimeMin  Int      @default(6)
-  trendingRank Int?     // 1..4 for homepage trending strip
-  status       String   @default("DRAFT") // DRAFT | PUBLISHED
-  authorName   String   @default("Rizwan Ahmad Malik")
+  readTimeMin  Int       @default(6)
+  trendingRank Int?      // 1..4 for homepage trending strip
+  status       String    @default("DRAFT") // DRAFT | PUBLISHED
+  authorName   String    @default("Rizwan Ahmad Malik")
   publishedAt  DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 model CaseStudy {
@@ -94,9 +95,9 @@ model CaseStudy {
   sector           String
   practiceSlug     String
   confidentialFlag Boolean  @default(true)
-  challenge        String
-  intervention     String
-  metricsJson      String   // Approved metrics ONLY (verified/anonymized)
+  challenge        String   @db.Text
+  intervention     String   @db.Text
+  metricsJson      String   @db.Text // Approved metrics ONLY (verified/anonymized)
   status           String   @default("DRAFT") // DRAFT | PUBLISHED
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -114,7 +115,7 @@ model Inquiry {
   countryRegion  String
   practiceSlug   String?
   urgency        String   @default("Standard (2-4 weeks)")
-  messageBrief   String
+  messageBrief   String   @db.Text
   attachmentName String?
   attachmentPath String?
   attachmentMime String?
@@ -122,7 +123,7 @@ model Inquiry {
   privacyConsent Boolean  @default(false)
   marketingOptIn Boolean  @default(false)
   status         String   @default("NEW") // NEW | REVIEWED | QUALIFIED | ARCHIVED
-  internalNotes  String?
+  internalNotes  String?  @db.Text
   sourceIp       String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -144,7 +145,7 @@ model DiagnosticSubmission {
   organization String?
   score        Float?
   riskBand     String?
-  inputsJson   String
-  outputsJson  String
+  inputsJson   String   @db.Text
+  outputsJson  String   @db.Text
   createdAt    DateTime @default(now())
 }

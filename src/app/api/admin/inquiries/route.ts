@@ -19,10 +19,10 @@ export async function GET(req: NextRequest) {
     ...(q
       ? {
           OR: [
-            { referenceCode: { contains: q } },
-            { fullName: { contains: q } },
-            { organization: { contains: q } },
-            { businessEmail: { contains: q } },
+            { referenceCode: { contains: q, mode: "insensitive" as const } },
+            { fullName: { contains: q, mode: "insensitive" as const } },
+            { organization: { contains: q, mode: "insensitive" as const } },
+            { businessEmail: { contains: q, mode: "insensitive" as const } },
           ],
         }
       : {}),
