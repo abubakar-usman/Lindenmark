@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("EDITOR") // ADMIN | EDITOR
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PracticeArea {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  shortTitle       String
+  subtitle         String
+  credentialAnchor String
+  summary          String
+  heroImage        String
+  deliverablesJson String   // JSON array of deliverable strings
+  outcomesJson     String   // JSON array of outcome/engagement framework strings
+  faqsJson         String   // JSON array of { q, a }
+  orderIndex       Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Industry {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  shortTitle       String
+  summary          String
+  heroImage        String
+  challengesJson   String   // JSON array of strings
+  solutionsJson    String   // JSON array of strings
+  practiceSlugsJson String  // JSON array of practice slugs
+  orderIndex       Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model LeadershipMember {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  roleTitle          String
+  headline           String
+  executiveSummary   String
+  baseLocation       String
+  email              String
+  phone              String
+  linkedinUrl        String
+  portraitPath       String?
+  certificationsJson String   // JSON array of { title, issuer, note }
+  rolesJson          String   // Exact 6 verified roles JSON
+  educationJson      String   // Exact 15 verified education programs JSON
+  skillsJson         String   // Exact 20 verified skills & EY counts JSON
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model InsightPost {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  excerpt      String
+  contentMd    String
+  category     String
+  practiceSlug String?
+  coverImage   String
+  readTimeMin  Int      @default(6)
+  trendingRank Int?     // 1..4 for homepage trending strip
+  status       String   @default("DRAFT") // DRAFT | PUBLISHED
+  authorName   String   @default("Rizwan Ahmad Malik")
+  publishedAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model CaseStudy {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  sector           String
+  practiceSlug     String
+  confidentialFlag Boolean  @default(true)
+  challenge        String
+  intervention     String
+  metricsJson      String   // Approved metrics ONLY (verified/anonymized)
+  status           String   @default("DRAFT") // DRAFT | PUBLISHED
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Inquiry {
+  id             String   @id @default(cuid())
+  referenceCode  String   @unique
+  inquiryType    String   @default("GENERAL") // GENERAL | RFP | BOARD_SPEAKING
+  fullName       String
+  businessEmail  String
+  phone          String?
+  organization   String
+  roleTitle      String?
+  countryRegion  String
+  practiceSlug   String?
+  urgency        String   @default("Standard (2-4 weeks)")
+  messageBrief   String
+  attachmentName String?
+  attachmentPath String?
+  attachmentMime String?
+  attachmentSize Int?
+  privacyConsent Boolean  @default(false)
+  marketingOptIn Boolean  @default(false)
+  status         String   @default("NEW") // NEW | REVIEWED | QUALIFIED | ARCHIVED
+  internalNotes  String?
+  sourceIp       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  fullName  String?
+  source    String   @default("homepage")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model DiagnosticSubmission {
+  id           String   @id @default(cuid())
+  toolType     String   // CASH_RUNWAY | ESG_READINESS | PPP_BANKABILITY
+  email        String?
+  organization String?
+  score        Float?
+  riskBand     String?
+  inputsJson   String
+  outputsJson  String
+  createdAt    DateTime @default(now())
+}
